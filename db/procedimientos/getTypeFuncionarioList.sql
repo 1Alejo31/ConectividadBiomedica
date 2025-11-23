@@ -1,0 +1,37 @@
+DELIMITER //
+CREATE OR REPLACE PROCEDURE u618751335_db_conectivida.GET_TYPE_FUNCIONARIO_LIST (
+    IN V_ID_IPS VARCHAR(200),
+    OUT V_CODIGO INT,
+    OUT V_RESULTADO VARCHAR(200)
+)
+BEGIN
+    DECLARE V_CANTIDAD INT;
+
+    SELECT COUNT(*) INTO V_CANTIDAD
+    FROM u618751335_db_conectivida.TBL_ESTANDAR WHERE
+    Es_Detalle = 'TIPO FUNCIONARIO'
+    AND Es_Detalle2 = V_ID_IPS
+    AND Es_Estatus = 'ACTIVO';
+
+    IF V_CANTIDAD > 0 THEN
+        SET V_CODIGO = 0;
+        SET V_RESULTADO = 'CONSULTA EXITOSA';
+
+        SELECT
+            Es_Codigo AS ID_TIPO,
+            Es_Detalle1 AS NOMBRE_TIPO
+        FROM u618751335_db_conectivida.TBL_ESTANDAR
+        WHERE
+        Es_Detalle = 'TIPO FUNCIONARIO'
+        AND Es_Detalle2 = V_ID_IPS
+        AND Es_Estatus = 'ACTIVO';
+
+    ELSEIF V_CANTIDAD = 0 THEN
+        SET V_CODIGO = 1;
+        SET V_RESULTADO = 'SIN REGISTROS';
+    END IF;
+
+END
+//
+
+DELIMITER ;

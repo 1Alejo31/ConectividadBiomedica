@@ -1,0 +1,110 @@
+DELIMITER //
+CREATE OR REPLACE PROCEDURE u618751335_db_conectivida.SAVE_EQUIPO (
+    IN V_CODE VARCHAR(2000),
+    IN V_MARCA VARCHAR(2000),
+    IN V_MODELO VARCHAR(2000),
+    IN V_SERIE VARCHAR(2000),
+    IN V_PESO VARCHAR(2000),
+    IN V_PRESION VARCHAR(2000),
+    IN V_VELOCIDAD VARCHAR(2000),
+    IN V_VATIOS VARCHAR(2000),
+    IN V_FRECUENCIA VARCHAR(2000),
+    IN V_CLASIFICACION VARCHAR(2000),
+    IN V_REGISTRO_INVIMA VARCHAR(2000),
+    IN V_CLASE_ICE VARCHAR(2000),
+    IN V_CONEXION_OTRO_EQUIPO VARCHAR(2000),
+    IN V_ACCESORIOS VARCHAR(2000),
+    IN V_VOLTAJE VARCHAR(2000),
+    IN V_CORRIENTE VARCHAR(2000),
+    IN V_TEMPERATURA VARCHAR(2000),
+    IN V_RADIACION VARCHAR(2000),
+    IN V_IPS VARCHAR(2000),
+    IN V_USER VARCHAR(2000),
+    OUT V_CODIGO INT,
+    OUT V_RESULTADO VARCHAR(200)
+)
+BEGIN
+    DECLARE V_CANTIDAD INT;
+    DECLARE V_ID_INSERTADO INT;
+
+    SELECT COUNT(*) INTO V_CANTIDAD
+    FROM u618751335_db_conectivida.TBL_EQUIPO
+    WHERE EQ_DETALLE1 = V_MARCA
+    AND EQ_DETALLE3 = V_SERIE
+    AND EQ_USUARIO_CREACION = V_USER
+    AND EQ_ESTATUS = 'ACTIVO';
+
+    IF V_CANTIDAD = 0 THEN
+
+        INSERT INTO u618751335_db_conectivida.tbl_Equipo (
+            EQ_DETALLE,
+            EQ_DETALLE1,
+            EQ_DETALLE2,
+            EQ_DETALLE3,
+            EQ_DETALLE4,
+            EQ_DETALLE5,
+            EQ_DETALLE6,
+            EQ_DETALLE7,
+            EQ_DETALLE8,
+            EQ_DETALLE9,
+            EQ_DETALLE10,
+            EQ_USUARIO_CREACION,
+            EQ_ESTATUS
+        )
+        VALUES (
+            V_CODE,
+            V_MARCA,
+            V_MODELO,
+            V_SERIE,
+            V_PESO,
+            V_PRESION,
+            V_VELOCIDAD,
+            V_VATIOS,
+            V_FRECUENCIA,
+            V_CLASIFICACION,
+            V_REGISTRO_INVIMA,
+            V_USER,
+            'ACTIVO'
+        );
+
+        SET V_ID_INSERTADO = LAST_INSERT_ID();
+
+        INSERT INTO u618751335_db_conectivida.TBL_DETALLEEQUIPO (
+            DE_DETALLE,
+            DE_DETALLE1,
+            DE_DETALLE2,
+            DE_DETALLE3,
+            DE_DETALLE4,
+            DE_DETALLE5,
+            DE_DETALLE6,
+            DE_DETALLE7,
+            DE_DETALLE8,
+            DE_DETALLE9,
+            DE_USUARIO_CREACION,
+            DE_ESTATUS
+        )
+        VALUES (
+            V_ID_INSERTADO,
+            V_REGISTRO_INVIMA,
+            V_CLASE_ICE,
+            V_CONEXION_OTRO_EQUIPO,
+            V_ACCESORIOS,
+            V_VOLTAJE,
+            V_CORRIENTE,
+            V_TEMPERATURA,
+            V_RADIACION,
+            V_IPS,
+            V_USER,
+            'ACTIVO'
+        );
+
+        SET V_CODIGO = 0;
+        SET V_RESULTADO = 'REGISTRO GUARDADO EXITOSAMENTE';
+    ELSE
+        SET V_CODIGO = 1;
+        SET V_RESULTADO = 'YA SE ENCUENTRA REGISTRADO ESE NUMERO DE SERIE';
+    END IF;
+END;
+//
+
+DELIMITER ;

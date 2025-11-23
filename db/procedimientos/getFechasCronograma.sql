@@ -1,0 +1,30 @@
+DELIMITER //
+CREATE OR REPLACE PROCEDURE u618751335_db_conectivida.GET_FECHAS_CRONOGRAMA (
+    IN V_USER VARCHAR(2000),
+    IN V_IPS VARCHAR(2000),
+    OUT V_CODIGO INT,
+    OUT V_RESULTADO VARCHAR(200)
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        SET V_CODIGO = 1;
+        SET V_RESULTADO = 'ERROR AL OBTENER LAS FECHAS DEL CRONOGRAMA';
+    END;
+
+    SELECT 
+        Cr_Codigo as ID,
+        Dcr_Detalle as ANIO
+    FROM u618751335_db_conectivida.tbl_detalle_cronograma
+    WHERE Dcr_Detalle13 = V_IPS 
+    AND Dcr_Usuario_Creacion = V_USER
+    AND Dcr_Estatus = 'ACTIVO'
+    ORDER BY Dcr_Detalle DESC;
+
+    SET V_CODIGO = 0;
+    SET V_RESULTADO = 'FECHAS OBTENIDAS EXITOSAMENTE';
+END;
+
+//
+
+DELIMITER ;
